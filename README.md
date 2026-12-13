@@ -1,7 +1,9 @@
-# QSL Organizer (macOS, Apple Silicon)
+# QSL Organizer
 
-A native SwiftUI app for **Mac (M1/M2/M3/M4)** that reads a folder of **received QSL cards and awards**,
-recognizes them with the macOS OCR (Vision), checks them against your **log** and saves them renamed and organized:
+**Organize your received QSL cards and awards automatically** – for **macOS (Apple Silicon)** and **Windows 10/11**.
+
+QSL Organizer reads a folder of received QSLs (JPG, PNG, HEIC, TIFF, GIF, WEBP, PDF – even files saved with a wrong
+extension such as `.php`), recognizes them with OCR, checks them against your **log** and saves them renamed and organized:
 
 ```
 QSL-Card/
@@ -15,46 +17,82 @@ QSL-Card/
     Worked All Europe_2026-11-30.jpg
 ```
 
-## Features
-- **OCR** of JPG, PNG, HEIC, TIFF, GIF, WEBP and PDF (front and back); rotated cards are handled.
-- Files are recognized **by content**, not by extension (e.g. QSLs saved as `.php`, or JPEGs with garbage before the image).
-- **Log comparison** – callsign → date → time → frequency/band → mode, with a score and a side-by-side
-  *QSL ↔ Log* table. Sources can be combined:
-  - MacLoggerDX (local database, read from a temporary copy)
-  - QRZ.com Logbook (API key)
-  - LoTW (ARRL Logbook of the World)
-  - eQSL.cc (inbox)
-  - ADIF file
-- OCR error tolerant: 0/O, 1/I, 4/A, 5/S, 6/G, 7/T, 8/B, 2/Z; callsigns misread by fancy fonts are
-  matched against the log; dates in separate D/M/Y boxes; times with seconds.
-- Country from the log or from the callsign prefix (built-in table or `cty.dat`).
-- **Awards / diplomas** detected automatically and stored in their own folder.
-- **Duplicates**: identical files or same QSO (same call, band and mode within 1 minute) → Trash.
-- QSLs already present in the organized folder are removed from the source folder automatically (optional).
-- Copy or move, manual delete (⌘⌫), automatic advance to the next card, modern 3D interface, Italian/English.
-- Credentials (QRZ key, LoTW and eQSL passwords) are stored in the macOS **Keychain**.
+| | 🍎 macOS | 🪟 Windows |
+|---|---|---|
+| Folder | [`mac/`](mac) | [`windows/`](windows) |
+| Technology | Swift / SwiftUI, native app | Go, single `.exe`, window in Microsoft Edge app mode |
+| OCR | Apple Vision | Windows built-in OCR (`Windows.Media.Ocr`) |
+| Log sources | MacLoggerDX, QRZ.com, LoTW, eQSL, ADIF | QRZ.com, LoTW, eQSL, ADIF |
+| Credentials | macOS Keychain | Windows DPAPI (encrypted) |
+| Deleted files | Trash | Recycle Bin |
 
-## Build
-Requires Xcode or the Command Line Tools, macOS 14 or later.
+## Features (both versions)
+- **Log comparison**: callsign → date → time → frequency/band → mode, with a score and a side-by-side *QSL ↔ Log* table.
+  Several log sources can be combined; QSOs found in more than one source are merged.
+- **OCR error tolerant**: 0/O, 1/I, 4/A, 5/S, 6/G, 7/T, 8/B, 2/Z; fancy-font callsigns are matched against the log;
+  dates in separate D/M/Y boxes, dates glued to the time, times with seconds, rotated cards, PDF front and back.
+- **Country** from the log or from the callsign prefix (built-in table or `cty.dat`).
+- **Awards / diplomas** detected automatically and saved in their own folder.
+- **Duplicates**: identical files or same QSO (same call, band and mode within 1 minute) → Trash, recoverable.
+- QSLs already present in the organized folder are removed automatically from the checked folder (optional).
+- Copy or move, manual delete, automatic advance to the next card, organized cards highlighted, Italian / English.
+
+---
+
+## 🍎 macOS
+
+![QSL Organizer for macOS](docs/screenshots/mac-main.jpg)
+
+![Duplicates on macOS](docs/screenshots/mac-duplicates.jpg)
+
+**Requirements:** Mac with Apple Silicon, macOS 14 or later, Xcode or the Command Line Tools.
 
 ```bash
+cd mac
 ./build_app.sh
 ```
-The app is created in `build/QSL Organizer.app`. Alternatively open `Package.swift` in Xcode and press ▶︎.
-If an *Apple Development* certificate is installed, the script signs the app with it, so the Keychain
-does not ask for permission again after every rebuild.
+The app is created in `mac/build/QSL Organizer.app` – drag it to Applications.
+Alternatively open `mac/Package.swift` in Xcode and press ▶︎.
+If an *Apple Development* certificate is installed, the script signs the app with it, so the Keychain does not ask
+for permission again after every rebuild.
+
+**Log sources:** MacLoggerDX (read from a temporary copy of its database, the log is never modified),
+QRZ.com Logbook (API key), LoTW, eQSL, ADIF file.
+
+---
+
+## 🪟 Windows
+
+![QSL Organizer for Windows](docs/screenshots/windows-main.jpg)
+
+| Setup | Duplicates | Folder structure |
+|---|---|---|
+| ![Setup](docs/screenshots/windows-setup.jpg) | ![Duplicates](docs/screenshots/windows-duplicates.jpg) | ![Structure](docs/screenshots/windows-structure.jpg) |
+
+**Requirements:** Windows 10 or 11 (x64) with Microsoft Edge. Nothing else to install: OCR uses the text recognition built into Windows.
+
+**Download:** get `QSLOrganizer-1.0.0-Windows-x64.zip` from the [Releases](../../releases) page, unzip it and run
+`QSLOrganizer.exe` (unsigned program: SmartScreen → *More info* → *Run anyway*).
+
+**Build from source** (on Mac, Linux or Windows with Go 1.24+):
+```bash
+cd windows
+./build_windows.sh
+```
+
+Settings and the download cache are stored in `%APPDATA%\QSLOrganizer`.
+
+---
 
 ## First run
 1. **Setup**: choose the folder with the received QSLs and the folder for the organized QSLs.
-2. Enable the log sources you use (MacLoggerDX, QRZ, LoTW, eQSL, ADIF) and optionally select `cty.dat`.
-3. **Analyze all**, check the orange cards, then **Organize ready**.
+2. Enable the log sources you use and, optionally, select `cty.dat` for full DXCC country names.
+3. **Analyze all**, check the orange cards (the *QSL ↔ Log* table shows what does not match), then **Organize ready**.
 
-## Windows version
-The `windows/` folder contains the **Windows 10/11 x64** version (Go, single `QSLOrganizer.exe`, interface in a
-Microsoft Edge app window, OCR with the built-in `Windows.Media.Ocr`). Log sources: QRZ.com, LoTW, eQSL, ADIF.
-Build it from Mac/Linux with `windows/build_windows.sh` (Go 1.24+). The ready-to-run zip is attached to the GitHub release.
+Want to try it first? The folder [`docs/demo-qsl`](docs/demo-qsl) contains demo cards with invented callsigns and a
+small demo ADIF log (`demo_log.adi`) – the screenshots above were made with them.
 
 Italian documentation: [README.it.md](README.it.md)
 
 ---
-Made with AI Claude by IU6CWS
+MIT License · Made with AI Claude by IU6CWS
