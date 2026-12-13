@@ -25,11 +25,15 @@ sbagliata come `.php`), le riconosce con l'OCR, le confronta con il **log** e le
 ## 🍎 macOS
 ![QSL Organizer per macOS](docs/screenshots/mac-main.jpg)
 
+Scarica `QSLOrganizer-1.0.0-macOS-arm64.zip` dalla pagina [Releases](../../releases), estrai e trascina
+**QSL Organizer.app** in Applicazioni. L'app non è notarizzata: al primo avvio apri
+*Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*.
+
+Oppure compilala (macOS 14+, Xcode o Command Line Tools):
 ```bash
 cd mac
 ./build_app.sh
 ```
-L'app si trova in `mac/build/QSL Organizer.app`. Serve macOS 14 o successivo con Xcode o i Command Line Tools.
 
 ## 🪟 Windows
 ![QSL Organizer per Windows](docs/screenshots/windows-main.jpg)

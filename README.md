@@ -45,7 +45,11 @@ QSL-Card/
 
 ![Duplicates on macOS](docs/screenshots/mac-duplicates.jpg)
 
-**Requirements:** Mac with Apple Silicon, macOS 14 or later, Xcode or the Command Line Tools.
+**Download:** get `QSLOrganizer-1.0.0-macOS-arm64.zip` from the [Releases](../../releases) page, unzip it and drag
+**QSL Organizer.app** to Applications. The app is not notarized: on first launch open
+*System Settings → Privacy & Security → Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/QSL Organizer.app"`).
+
+**Build from source** (Mac with Apple Silicon, macOS 14 or later, Xcode or the Command Line Tools):
 
 ```bash
 cd mac
