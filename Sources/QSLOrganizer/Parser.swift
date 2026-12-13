@@ -140,7 +140,7 @@ enum Parser {
             DateUtil.make(Int(g[0]) ?? 0, Int(g[1]) ?? 0, Int(g[2]) ?? 0)
         }
         // 10/12/2026 (europeo), 12/10/2026 se il secondo numero > 12 (USA)
-        each("(?<![\\d.,])(\\d{1,2})[-./ ](\\d{1,2})[-./ ](\\d{4}|\\d{2})(?![\\d.,])") { g in
+        each("(?<![\\d.,]|\\d[-./])(\\d{1,2})[-./ ](\\d{1,2})[-./ ](\\d{4}|\\d{2})(?![\\d.,:])") { g in
             guard let a = Int(g[0]), let b = Int(g[1]), let y = year(g[2]) else { return nil }
             if b > 12 && a <= 12 { return DateUtil.make(y, a, b) }
             return DateUtil.make(y, b, a)

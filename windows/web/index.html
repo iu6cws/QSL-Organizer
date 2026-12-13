@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>QSL Organizer</title>
+<style>
+:root{
+  --bg1:#e6edfd;--bg2:#f2eafd;--glass:rgba(255,255,255,.55);--glass-b:rgba(255,255,255,.75);
+  --text:#1d2433;--muted:#6b7385;--line:rgba(0,0,0,.08);--shadow:0 8px 24px rgba(30,40,80,.16),0 1px 2px rgba(0,0,0,.08);
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg1:#121829;--bg2:#1b1430;--glass:rgba(40,44,64,.55);--glass-b:rgba(255,255,255,.14);--text:#e8ebf5;--muted:#9aa2b8;--line:rgba(255,255,255,.08)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--text);font-size:14px}
+body{background:radial-gradient(900px 600px at 0 0,rgba(70,110,255,.22),transparent 70%),radial-gradient(900px 700px at 100% 100%,rgba(160,80,255,.2),transparent 70%),linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit}
+/* --- pulsanti 3D --- */
+.b3d{--c:#3b82f6;position:relative;border:0;color:#fff;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 85%,#000));
+  box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,#000),0 6px 14px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.55);
+  text-shadow:0 1px 0 rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.b3d:hover{filter:brightness(1.06)}
+.b3d:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 55%,#000),0 2px 4px color-mix(in srgb,var(--c) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+.b3d:disabled{filter:saturate(.2);opacity:.45;cursor:default;transform:none}
+.teal{--c:#14b8a6}.blue{--c:#3b82f6}.orange{--c:#f59e0b}.purple{--c:#a855f7}.green{--c:#22c55e}.gray{--c:#7b8294}.red{--c:#ef4444}
+.small{padding:4px 10px;font-size:12px;border-radius:8px}
+/* --- barra --- */
+#bar{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;background:var(--glass);backdrop-filter:blur(18px);border-bottom:1.5px solid transparent;
+  border-image:linear-gradient(90deg,rgba(59,130,246,.6),rgba(168,85,247,.6),rgba(236,72,153,.5)) 1;box-shadow:0 3px 10px rgba(0,0,0,.08);z-index:2}
+#bar .sp{flex:1}
+#prog{width:150px;height:6px;border-radius:3px;background:rgba(0,0,0,.1);overflow:hidden;display:none}
+#prog i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#a855f7);width:0}
+#main{flex:1;display:flex;min-height:0}
+/* --- elenco --- */
+#side{width:360px;min-width:260px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:rgba(255,255,255,.18)}
+#list{flex:1;overflow:auto;padding:6px}
+.row{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:9px;cursor:pointer;margin-bottom:2px}
+.row:hover{background:rgba(127,127,127,.1)}
+.row.sel{background:linear-gradient(90deg,rgba(59,130,246,.85),rgba(99,102,241,.8));color:#fff}
+.row.sel .sub{color:rgba(255,255,255,.85)!important}
+.row.done:not(.sel){background:linear-gradient(90deg,rgba(34,197,94,.22),rgba(34,197,94,.1));outline:1px solid rgba(34,197,94,.55)}
+.row .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font:11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.done .nm{font-weight:600}.row.done .sub{color:#15803d}
+.badge{font:700 10px system-ui;color:#fff;padding:2px 6px;border-radius:9px;background:linear-gradient(#4ade80,#16a34a);box-shadow:0 1px 3px rgba(34,197,94,.5);margin-left:6px}
+.txt{min-width:0;flex:1}
+.orb{width:14px;height:14px;border-radius:50%;flex:none;position:relative;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--o) 45%,#fff),var(--o) 45%,color-mix(in srgb,var(--o) 55%,#000));box-shadow:0 0 6px color-mix(in srgb,var(--o) 70%,transparent)}
+.orb::after{content:"";position:absolute;left:3px;top:2px;width:4px;height:3px;border-radius:50%;background:rgba(255,255,255,.75)}
+.o-ready{--o:#22c55e}.o-incomplete{--o:#f59e0b}.o-done{--o:#2dd4bf}.o-error{--o:#ef4444}.o-pending,.o-analyzed{--o:#9ca3af}
+.o-analyzing{--o:#3b82f6;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#foot{margin:8px;padding:10px;border-radius:12px;font-size:12px}
+.glass{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--glass-b);box-shadow:var(--shadow);border-radius:14px}
+#foot .big{font:700 18px system-ui}
+.chip{font-size:11px;padding:2px 7px;border-radius:9px;background:rgba(59,130,246,.15)}
+.chip.move{background:rgba(245,158,11,.22)}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+/* --- dettaglio --- */
+#detail{flex:1;display:flex;min-width:0}
+#preview{flex:1;display:flex;align-items:center;justify-content:center;padding:36px;perspective:1100px;min-width:300px}
+#card{max-width:100%;max-height:100%;border-radius:10px;border:1px solid rgba(255,255,255,.4);transition:transform .15s ease-out,box-shadow .2s;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);transform-style:preserve-3d;cursor:zoom-in}
+#editor{width:440px;min-width:360px;overflow:auto;padding:16px;border-left:1px solid var(--line)}
+.card{padding:12px;margin-bottom:12px}
+.card h4{margin:0 0 8px;font:700 10.5px system-ui;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center}
+input,select{font:inherit;color:var(--text);background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:7px;padding:5px 8px;width:100%}
+@media (prefers-color-scheme:dark){input,select{background:rgba(0,0,0,.25)}}
+.inrow{display:flex;gap:4px}
+.ibtn{border:1px solid var(--line);background:rgba(255,255,255,.5);border-radius:7px;cursor:pointer;padding:0 8px}
+.seg{display:flex;background:rgba(0,0,0,.07);border-radius:9px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;padding:6px;border-radius:7px;cursor:pointer;color:var(--text)}
+.seg button.on{background:var(--glass-b);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600;background:#fff;color:#111}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px}
+table.cmp td,table.cmp th{padding:3px 4px;text-align:left}
+table.cmp th{font-size:11px;color:var(--muted)}
+.ok{color:#16a34a}.warn{color:#f59e0b}.na{color:var(--muted)}
+.m{display:flex;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.m .d{font-family:var(--mono)}
+.msg{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.actions{display:flex;gap:8px;align-items:center;margin:4px 0 12px}
+pre{white-space:pre-wrap;font:11px var(--mono);margin:6px 0}
+details summary{cursor:pointer;font-size:13px}
+#empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px}
+/* --- finestre --- */
+.modal{position:fixed;inset:0;background:rgba(10,15,30,.35);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.dlg{width:min(980px,94vw);max-height:90vh;display:flex;flex-direction:column;background:linear-gradient(135deg,var(--bg1),var(--bg2));border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
+.dlg .hd{padding:14px 18px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}
+.dlg .bd{padding:0 18px 12px;overflow:auto}
+.dlg .ft{padding:12px 18px;display:flex;gap:8px;justify-content:flex-end;align-items:center;border-top:1px solid var(--line)}
+.sec{margin-bottom:12px}
+.sec>h4{margin:6px 0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.f{display:grid;grid-template-columns:200px 1fr;gap:6px 10px;align-items:center;margin:5px 0}
+.tog{display:flex;gap:8px;align-items:flex-start;margin:7px 0}
+.tog input{width:auto;margin-top:3px}
+.hint{font-size:11.5px;color:var(--muted)}
+.dupcards{display:flex;gap:12px;overflow-x:auto;padding:6px 2px}
+.dc{width:200px;flex:none;padding:8px;cursor:pointer;transition:transform .2s}
+.dc.trash{transform:scale(.95);outline:1px solid rgba(239,68,68,.5)}
+.dc.keep{outline:3px solid #22c55e}
+.dc img{width:184px;height:120px;object-fit:contain;border-radius:6px;background:rgba(0,0,0,.05)}
+.tree div{padding:2px 0;font-family:var(--mono)}
+.foot-sign{font-size:10.5px;opacity:.55}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button class="b3d teal" id="bReload">⟳ <span data-t="Ricarica|Reload"></span></button>
+  <button class="b3d blue" id="bAnalyze">🔍 <span data-t="Analizza tutte|Analyze all"></span></button>
+  <button class="b3d orange" id="bDups">⧉ <span data-t="Duplicati|Duplicates"></span></button>
+  <button class="b3d purple" id="bTree">📁 <span data-t="Struttura|Structure"></span></button>
+  <div class="sp"></div>
+  <div id="prog"><i></i></div>
+  <button class="b3d green" id="bOrg">📥 <span id="orgLbl"></span></button>
+  <button class="b3d gray" id="bSetup">⚙ Setup</button>
+</div>
+<div id="main">
+  <div id="side">
+    <div id="list"></div>
+    <div id="foot" class="glass"></div>
+  </div>
+  <div id="detail"><div id="empty"></div></div>
+</div>
+
+<!-- Setup -->
+<div class="modal" id="mSetup"><div class="dlg">
+  <div class="hd">⚙ Setup</div>
+  <div class="bd" id="setupBody"></div>
+  <div class="ft"><span class="foot-sign" style="margin-right:auto">Made with AI Claude by IU6CWS</span>
+    <button class="b3d gray" id="sClose"></button><button class="b3d green" id="sSave"></button></div>
+</div></div>
+<!-- Duplicati -->
+<div class="modal" id="mDups"><div class="dlg">
+  <div class="hd">⧉ <span data-t="Controllo duplicati|Duplicate check"></span><span class="sp" style="flex:1"></span>
+    <button class="b3d red" id="dTrash"></button></div>
+  <div class="bd" id="dupBody"></div>
+  <div class="ft"><span class="hint" style="margin-right:auto" data-t="Clicca sulla QSL da tenere (verde). Le altre vanno nel Cestino.|Click the QSL to keep (green). The others go to the Recycle Bin."></span>
+    <button class="b3d gray" id="dClose"></button></div>
+</div></div>
+<!-- Struttura -->
+<div class="modal" id="mTree"><div class="dlg" style="width:min(680px,94vw)">
+  <div class="hd">📁 <span data-t="Struttura della cartella organizzata|Organized folder structure"></span></div>
+  <div class="bd tree" id="treeBody"></div>
+  <div class="ft"><span class="hint" style="margin-right:auto" data-t="✓ = già salvata|✓ = already saved"></span>
+    <button class="b3d purple" id="tOpen"></button><button class="b3d gray" id="tClose">OK</button></div>
+</div></div>
+<!-- Messaggio / conferma -->
+<div class="modal" id="mMsg"><div class="dlg" style="width:min(520px,92vw)">
+  <div class="hd">QSL Organizer</div><div class="bd"><pre id="msgText" style="font:14px system-ui;white-space:pre-wrap"></pre></div>
+  <div class="ft"><button class="b3d gray" id="msgNo" style="display:none"></button><button class="b3d blue" id="msgOk">OK</button></div>
+</div></div>
+
+<script>
+let S = {}, items = [], sel = null, detail = null, settings = null, lastListJSON = "", dupKeep = {}, dups = [];
+const $ = id => document.getElementById(id);
+const t = (it, en) => S.english ? en : it;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = (p, body) => fetch(p, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(r => r.json());
+
+function i18n() {
+  document.querySelectorAll("[data-t]").forEach(e => { const [a,b] = e.dataset.t.split("|"); e.textContent = t(a,b); });
+  $("sClose").textContent = t("Chiudi","Close"); $("sSave").textContent = "✔ " + t("Salva e carica","Save and load");
+  $("dClose").textContent = t("Chiudi","Close"); $("tOpen").textContent = t("Apri cartella","Open folder");
+  document.documentElement.lang = S.english ? "en" : "it";
+}
+
+let msgResolve = null;
+function msg(text, confirmLabel) {
+  $("msgText").textContent = text;
+  $("msgNo").style.display = confirmLabel ? "" : "none";
+  $("msgNo").textContent = t("Annulla","Cancel");
+  $("msgOk").textContent = confirmLabel || "OK";
+  $("mMsg").classList.add("show");
+  return new Promise(r => msgResolve = r);
+}
+$("msgOk").onclick = () => { $("mMsg").classList.remove("show"); msgResolve && msgResolve(true); };
+$("msgNo").onclick = () => { $("mMsg").classList.remove("show"); msgResolve && msgResolve(false); };
+
+// ---------- stato ----------
+async function poll() {
+  try { S = await api("/api/state"); } catch { return; }
+  i18n();
+  $("orgLbl").textContent = t("Organizza pronte","Organize ready") + ` (${S.ready})`;
+  $("bOrg").disabled = S.ready === 0 || S.busy;
+  $("bAnalyze").disabled = $("bDups").disabled = S.busy || S.items.length === 0;
+  $("prog").style.display = S.busy ? "block" : "none";
+  $("prog").firstElementChild.style.width = (S.progress * 100) + "%";
+  renderList();
+  renderFoot();
+  if (S.alert) { await api("/api/alert/clear", {}); msg(S.alert); }
+  if (!S.configured && !$("mSetup").classList.contains("show") && !window._setupShown) { window._setupShown = true; openSetup(); }
+  if (sel != null && !S.items.find(i => i.id === sel)) { sel = S.items.length ? S.items[0].id : null; loadDetail(); }
+  else if (sel != null) {
+    const r = S.items.find(i => i.id === sel);
+    if (r && detail && (r.display !== detail.display || r.subtitle !== detail._sub) && !editing()) loadDetail();
+  }
+  if (sel == null && S.items.length) { sel = S.items[0].id; loadDetail(); }
+  if (!S.items.length) $("detail").innerHTML = `<div id="empty">${t("Nessuna QSL nella cartella","No QSLs in the folder")}</div>`;
+}
+function editing() { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "SELECT") && $("editor")?.contains(a); }
+
+function renderList() {
+  const j = JSON.stringify(S.items) + sel + S.english;
+  if (j === lastListJSON) return;
+  lastListJSON = j;
+  $("list").innerHTML = S.items.map(i => `
+    <div class="row ${i.id === sel ? "sel" : ""} ${i.display === "done" ? "done" : ""}" data-id="${i.id}">
+      <div class="orb o-${i.display}"></div>
+      <div class="txt"><div class="nm">${esc(i.name)}${i.display === "done" ? `<span class="badge">✓ ${t("Organizzata","Organized")}</span>` : ""}</div>
+      <div class="sub">${esc(i.subtitle)}</div></div>
+    </div>`).join("");
+  $("list").querySelectorAll(".row").forEach(r => r.onclick = () => { sel = +r.dataset.id; lastListJSON = ""; renderList(); loadDetail(); });
+}
+
+function renderFoot() {
+  $("foot").innerHTML = `
+    <div style="display:flex;align-items:center;gap:6px"><div class="orb o-ready"></div><span class="big">${S.ready}</span>
+      <span class="muted">/ ${S.items.length} ${t("pronte","ready")}</span>
+      ${S.done ? `<div class="orb o-done" style="margin-left:6px;width:10px;height:10px"></div><b style="color:#16a34a">${S.done} ${t("organizzate","organized")}</b>` : ""}
+      <span style="flex:1"></span><span class="chip ${S.operation === "move" ? "move" : ""}">${S.operation === "move" ? t("Sposta","Move") : t("Copia","Copy")}</span></div>
+    ${S.lastAction ? `<div style="color:#16a34a;font-weight:600;margin-top:4px">${esc(S.lastAction)}</div>` : ""}
+    ${S.autoDeleted ? `<div style="color:#f59e0b;font-weight:600;margin-top:4px">🗑 ${t("Già organizzate, spostate nel Cestino","Already organized, moved to Recycle Bin")}: ${S.autoDeleted}</div>` : ""}
+    <div class="muted" style="margin-top:4px;white-space:pre-wrap">${esc(S.logInfo)}</div>
+    <div class="foot-sign">Made with AI Claude by IU6CWS</div>`;
+}
+
+// ---------- dettaglio ----------
+async function loadDetail() {
+  if (sel == null) return;
+  const d = await api("/api/item?id=" + sel);
+  if (!d) return;
+  detail = d; detail._sub = (S.items.find(i => i.id === sel) || {}).subtitle;
+  renderDetail();
+}
+
+function stateIcon(s) { return s === 0 ? '<span class="ok">✔</span>' : s === 1 ? '<span class="warn">⚠</span>' : '<span class="na">◌</span>'; }
+
+function renderDetail() {
+  const d = detail, qsl = d.kind === "qsl";
+  const keepImg = $("card") && $("card").dataset.id == d.id;
+  const html = `
+   <div id="preview">${keepImg ? "" : `<img id="card" data-id="${d.id}" src="/api/image?id=${d.id}" title="${t("Doppio clic: apri il file","Double click: open file")}">`}</div>
+   <div id="editor">
+     <div style="display:flex;gap:8px;align-items:center"><div class="orb o-${d.display}"></div><b style="font-size:15px;word-break:break-all">${esc(d.name)}</b></div>
+     ${d.message ? `<div class="msg">ⓘ ${esc(d.message)}</div>` : `<div style="height:10px"></div>`}
+     <div class="seg"><button id="kQ" class="${qsl ? "on" : ""}">QSL</button><button id="kA" class="${qsl ? "" : "on"}">${t("Diploma","Award")}</button></div>
+     ${qsl ? `
+     <div class="card glass"><h4>${t("Dati QSL","QSL data")}</h4><div class="grid">
+       <span>${t("Nominativo","Callsign")}</span><div class="inrow"><input id="fCall" value="${esc(d.call)}">
+         <button class="ibtn" id="bLook" title="${t("Cerca nel log","Look up in log")}">🔍</button>
+         ${d.candidates && d.candidates.length > 1 ? `<select id="fCand" style="width:34px" title="${t("Altri nominativi letti","Other callsigns read")}"><option></option>${d.candidates.slice(0,12).map(c => `<option>${esc(c)}</option>`).join("")}</select>` : ""}</div>
+       <span>${t("Paese","Country")}</span><div class="inrow"><input id="fCountry" value="${esc(d.country)}"><button class="ibtn" id="bPfx" title="${t("Paese dal prefisso","Country from prefix")}">🌐</button></div>
+       <span>${t("Data (UTC)","Date (UTC)")}</span><input id="fDate" placeholder="${t("AAAA-MM-GG","YYYY-MM-DD")}" value="${esc(d.date)}">
+       <span>${t("Banda","Band")}</span><select id="fBand"><option value="">—</option>${d.bands.map(b => `<option ${b === d.band ? "selected" : ""}>${b}</option>`).join("")}</select>
+       <span>${t("Modo","Mode")}</span><input id="fMode" list="modes" value="${esc(d.mode)}"><datalist id="modes">${d.modes.map(m => `<option>${m}</option>`).join("")}</datalist>
+     </div></div>
+     <div class="card glass"><h4>${t("Confronto QSL ↔ Log","QSL ↔ Log comparison")}</h4>
+       <table class="cmp"><tr><th></th><th>QSL (OCR)</th><th>Log</th><th></th></tr>
+       ${d.compare.map(r => `<tr><td>${esc(r.Label)}</td><td class="mono">${esc(r.OCR || "—")}</td><td class="mono">${esc(r.Log || "—")}</td><td>${stateIcon(r.State)}</td></tr>`).join("")}</table>
+       ${d.matched ? "" : `<div class="hint" style="color:#f59e0b;margin-top:6px">${t("Nessun QSO del log corrisponde con certezza: scegline uno dall'elenco o correggi i dati.","No log QSO matches for sure: pick one from the list or fix the data.")}</div>`}
+     </div>
+     ${d.matches && d.matches.length ? `<div class="card glass"><h4>${t("QSO nel log con","Log QSOs with")} ${esc(d.call)}</h4>
+       ${d.matches.map(q => `<div class="m"><span class="d">${q.Date} ${q.Time}</span><span style="width:52px">${q.Band}</span><span style="width:60px">${q.Mode}</span><span style="flex:1"></span><button class="b3d gray small" data-use="${q.ID}">${t("Usa","Use")}</button></div>`).join("")}</div>` : ""}
+     ` : `
+     <div class="card glass"><h4>${t("Dati diploma","Award data")}</h4><div class="grid">
+       <span>${t("Nome diploma","Award name")}</span><input id="fAward" value="${esc(d.awardName)}">
+       <span>${t("Data (facolt.)","Date (optional)")}</span><input id="fDate" placeholder="${t("AAAA-MM-GG","YYYY-MM-DD")}" value="${esc(d.date)}">
+     </div></div>`}
+     <div class="card glass"><h4>${t("Destinazione","Destination")}</h4><div class="mono" style="font-size:13px;word-break:break-all">${d.dest ? esc(d.dest) : `<span class="muted">${t("Completa i campi mancanti","Fill in the missing fields")}</span>`}</div></div>
+     <div class="actions">
+       <button class="b3d blue" id="bRe">🔍 ${t("Rianalizza","Re-analyze")}</button>
+       <button class="b3d red" id="bDel" title="${t("Sposta nel Cestino (Ctrl+Canc)","Move to Recycle Bin (Ctrl+Del)")}">🗑 ${t("Cancella","Delete")}</button>
+       <span style="flex:1"></span>
+       <button class="b3d green" id="bOne" ${d.complete && d.display !== "done" ? "" : "disabled"}>📥 ${t("Organizza questa","Organize this one")}</button>
+     </div>
+     <details><summary>${t("Testo letto sulla QSL (OCR)","Text read on the QSL (OCR)")}</summary><pre>${esc(d.ocrText || "—")}</pre></details>
+   </div>`;
+  if (keepImg) {
+    const img = $("card"); $("detail").innerHTML = html; $("preview").appendChild(img);
+  } else $("detail").innerHTML = html;
+  wireDetail();
+}
+
+function upd(field, value) { return api("/api/item/update", {id: sel, field, value}).then(refreshSoon); }
+function refreshSoon() { lastListJSON = ""; setTimeout(() => { poll(); loadDetail(); }, 150); }
+
+function wireDetail() {
+  const d = detail, on = (id, ev, f) => { const e = $(id); if (e) e[ev] = f; };
+  on("kQ", "onclick", () => api("/api/item/kind", {id: sel, value: "qsl"}).then(refreshSoon));
+  on("kA", "onclick", () => api("/api/item/kind", {id: sel, value: "award"}).then(refreshSoon));
+  const callGo = () => api("/api/item/call", {id: sel, value: $("fCall").value}).then(refreshSoon);
+  on("bLook", "onclick", callGo);
+  on("fCall", "onkeydown", e => { if (e.key === "Enter") callGo(); });
+  on("fCand", "onchange", e => { if (e.target.value) { $("fCall").value = e.target.value; callGo(); } });
+  on("fCountry", "onchange", e => upd("country", e.target.value));
+  on("bPfx", "onclick", () => api("/api/item/prefix", {id: sel}).then(refreshSoon));
+  on("fDate", "onchange", e => upd("date", e.target.value));
+  on("fBand", "onchange", e => upd("band", e.target.value));
+  on("fMode", "onchange", e => upd("mode", e.target.value));
+  on("fAward", "onchange", e => upd("awardName", e.target.value));
+  document.querySelectorAll("[data-use]").forEach(b => b.onclick = () => api("/api/item/use", {id: sel, qid: +b.dataset.use}).then(refreshSoon));
+  on("bRe", "onclick", () => api("/api/item/analyze", {id: sel}).then(refreshSoon));
+  on("bDel", "onclick", delCurrent);
+  on("bOne", "onclick", async () => {
+    const r = await api("/api/item/organize", {id: sel});
+    if (r && r.next) sel = r.next;
+    lastListJSON = ""; await poll(); loadDetail();
+  });
+  // inclinazione 3D della cartolina
+  const img = $("card"), pv = $("preview");
+  if (img) {
+    pv.onmousemove = e => {
+      const r = img.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+      img.style.transform = `rotateY(${nx * 16}deg) rotateX(${-ny * 16}deg) scale(1.02)`;
+      img.style.boxShadow = `${-nx * 24}px ${18 + ny * 20}px 46px rgba(0,0,0,.42)`;
+    };
+    pv.onmouseleave = () => { img.style.transform = ""; img.style.boxShadow = ""; };
+    img.ondblclick = () => api("/api/open?id=" + sel);
+  }
+}
+
+async function delCurrent() {
+  if (sel == null) return;
+  const r = await api("/api/item/delete", {id: sel});
+  if (r && r.next) sel = r.next; else sel = null;
+  lastListJSON = ""; await poll(); loadDetail();
+}
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && (e.key === "Delete" || e.key === "Backspace") && !editing()) { e.preventDefault(); delCurrent(); }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (editing() || document.querySelector(".modal.show")) return;
+    const i = S.items.findIndex(x => x.id === sel), n = i + (e.key === "ArrowDown" ? 1 : -1);
+    if (n >= 0 && n < S.items.length) { e.preventDefault(); sel = S.items[n].id; lastListJSON = ""; renderList(); loadDetail();
+      document.querySelector(".row.sel")?.scrollIntoView({block: "nearest"}); }
+  }
+});
+
+// ---------- barra ----------
+$("bReload").onclick = () => api("/api/rescan", {}).then(poll);
+$("bAnalyze").onclick = () => api("/api/analyzeAll", {}).then(poll);
+$("bOrg").onclick = async () => {
+  const ok = await msg((S.operation === "move" ? t("Spostare","Move") : t("Copiare","Copy")) + ` ${S.ready} ` +
+    t("QSL nella cartella organizzata?","QSLs to the organized folder?"), t("Organizza","Organize"));
+  if (ok) { await api("/api/organizeReady", {}); refreshSoon(); }
+};
+$("bSetup").onclick = openSetup;
+
+// ---------- setup ----------
+async function openSetup() {
+  settings = await api("/api/settings");
+  const s = settings, chk = (k, label, hint) => `<label class="tog"><input type="checkbox" data-k="${k}" ${s[k] ? "checked" : ""}><span>${label}${hint ? `<br><span class="hint">${hint}</span>` : ""}</span></label>`;
+  const txt = (k, label, ph, type) => `<div class="f"><span>${label}</span><input data-k="${k}" type="${type || "text"}" placeholder="${esc(ph || "")}" value="${type === "password" ? "" : esc(s[k] ?? "")}"></div>`;
+  const path = (k, label, kind) => `<div class="f"><span>${label}</span><div class="inrow"><input data-k="${k}" value="${esc(s[k] ?? "")}"><button class="b3d gray small" data-browse="${k}" data-kind="${kind}">${t("Sfoglia…","Browse…")}</button></div></div>`;
+  const keep = h => h ? t("(salvata – lascia vuoto per non cambiarla)","(saved – leave empty to keep it)") : "";
+  $("setupBody").innerHTML = `
+   <div class="sec glass card"><h4>${t("Cartelle","Folders")}</h4>
+     ${path("sourceFolder", t("Cartella con le QSL ricevute da sistemare","Folder with received QSLs to sort"), "folder")}
+     ${path("destFolder", t("Cartella dove salvare le QSL organizzate","Folder for the organized QSLs"), "folder")}
+     <div class="f"><span>${t("Operazione","Operation")}</span><select data-k="operation"><option value="copy" ${s.operation === "copy" ? "selected" : ""}>${t("Copia (originali intatti)","Copy (keep originals)")}</option><option value="move" ${s.operation === "move" ? "selected" : ""}>${t("Sposta","Move")}</option></select></div>
+     ${chk("autoDeleteExisting", t("Elimina dalla cartella controllata le QSL già presenti in quella organizzata","Delete from the checked folder the QSLs already in the organized folder"), t("Stesso file o stessi dati (nominativo, data, banda, modo). Vanno nel Cestino.","Same file or same data (callsign, date, band, mode). They go to the Recycle Bin."))}
+   </div>
+   <div class="sec glass card"><h4>${t("Stazione","Station")}</h4>${txt("ownCall", t("Mio nominativo (ignorato sulle QSL)","My callsign (ignored on QSLs)"))}</div>
+   <div class="sec glass card"><h4>${t("Log per completare data, banda e modo (si possono usare insieme)","Logs used to fill date, band and mode (can be combined)")}</h4>
+     ${chk("useQRZ", "QRZ.com Logbook")}
+     ${txt("qrzKey", t("Chiave API del logbook QRZ","QRZ logbook API key") + " " + keep(s.hasQrzKey), "", "password")}
+     ${chk("useLoTW", "LoTW (ARRL Logbook of the World)")}
+     ${txt("lotwUser", t("Utente LoTW","LoTW user"))}${txt("lotwPass", t("Password del sito LoTW","LoTW website password") + " " + keep(s.hasLotwPass), "", "password")}
+     ${chk("useEQSL", "eQSL.cc")}
+     ${txt("eqslUser", t("Utente eQSL","eQSL user"))}${txt("eqslPass", t("Password eQSL","eQSL password") + " " + keep(s.hasEqslPass), "", "password")}
+     ${txt("eqslNick", t("QTH Nickname (facoltativo)","QTH Nickname (optional)"))}
+     <div class="f"><span class="hint">${s.cacheInfo ? t("Ultimo download: ","Last download: ") + esc(s.cacheInfo) : t("Download alla prossima apertura (poi ogni 24 ore)","Downloaded on next load (then every 24 hours)")}</span>
+       <div><button class="b3d blue small" id="sDl">${t("Scarica di nuovo ora","Download again now")}</button></div></div>
+     ${chk("useADIF", t("File ADIF","ADIF file"))}
+     ${path("adifPath", t("File ADIF (.adi / .adif)","ADIF file (.adi / .adif)"), "file")}
+     ${path("ctyPath", t("cty.dat (opzionale, nomi paesi DXCC)","cty.dat (optional, DXCC country names)"), "file")}
+     <div class="hint">${t("Chiave e password sono salvate cifrate con la protezione di Windows (DPAPI), legate al tuo utente.","Key and passwords are stored encrypted with Windows protection (DPAPI), bound to your user.")}</div>
+   </div>
+   <div class="sec glass card"><h4>${t("Nomi cartelle e file","Folder and file names")}</h4>
+     ${txt("phoneFolder", t("Cartella fonia","Phone folder"))}${txt("cwFolder", t("Cartella CW","CW folder"))}
+     ${txt("digiFolder", t("Cartella digitali","Digital folder"))}${txt("awardFolder", t("Cartella diplomi","Awards folder"))}
+     ${chk("appendDigiMode", t("Aggiungi il modo al nome per i modi digitali","Append mode to the name for digital modes"))}
+     <div class="f"><span>${t("Esempio","Example")}</span><span class="mono">Italy/${esc(s.digiFolder)}/IU0XYZ_2026-12-11_20m${s.appendDigiMode ? "_FT8" : ""}.png</span></div>
+   </div>
+   <div class="sec glass card"><h4>${t("Duplicati","Duplicates")}</h4>
+     <div class="f"><span>${t("Stesso QSO se l'orario differisce al massimo di (minuti)","Same QSO if time differs by at most (minutes)")}</span><input data-k="dupMinutes" type="number" min="0" max="30" value="${s.dupMinutes}"></div>
+   </div>
+   <div class="sec glass card"><h4>${t("Lingua","Language")}</h4>${chk("english", "English")}</div>`;
+  $("setupBody").querySelectorAll("[data-browse]").forEach(b => b.onclick = async () => {
+    const inp = $("setupBody").querySelector(`[data-k="${b.dataset.browse}"]`);
+    const r = await api(`/api/browse?kind=${b.dataset.kind}&start=${encodeURIComponent(inp.value)}`);
+    if (r.path) inp.value = r.path;
+  });
+  $("sDl").onclick = async () => { await saveSetup(false); api("/api/refreshDownloads", {}); msg(t("Download avviato: lo stato compare in basso a sinistra.","Download started: status appears at the bottom left.")); };
+  $("mSetup").classList.add("show");
+}
+async function saveSetup(start) {
+  const out = {};
+  $("setupBody").querySelectorAll("[data-k]").forEach(e => {
+    const k = e.dataset.k;
+    out[k] = e.type === "checkbox" ? e.checked : e.type === "number" ? +e.value : e.value;
+  });
+  const r = await api("/api/settings", out);
+  if (r && r.error) { msg(r.error); return false; }
+  if (start) api("/api/start", {});
+  return true;
+}
+$("sClose").onclick = () => $("mSetup").classList.remove("show");
+$("sSave").onclick = async () => { if (await saveSetup(true)) { $("mSetup").classList.remove("show"); lastListJSON = ""; poll(); } };
+
+// ---------- duplicati ----------
+$("bDups").onclick = async () => {
+  $("dupBody").innerHTML = `<p class="muted">${t("Controllo in corso…","Checking…")}</p>`;
+  $("mDups").classList.add("show");
+  await api("/api/dups/find", {});
+  dups = await api("/api/dups") || []; dupKeep = {};
+  renderDups();
+};
+function renderDups() {
+  const n = dups.reduce((a, g) => a + g.Cards.length - 1, 0);
+  $("dTrash").textContent = `🗑 ${t("Sposta nel Cestino","Move to Recycle Bin")} ${n} ${t("duplicati","duplicates")}`;
+  $("dTrash").disabled = n === 0;
+  if (!dups.length) { $("dupBody").innerHTML = `<p style="font-size:16px;color:#16a34a">✔ ${t("Nessun duplicato trovato","No duplicates found")}</p><p class="hint">${t("Suggerimento: prima premi \"Analizza tutte\".","Tip: run \"Analyze all\" first.")}</p>`; return; }
+  $("dupBody").innerHTML = `<p><b>${dups.length} ${t("gruppi","groups")} · ${n} ${t("file da eliminare","files to delete")}</b></p>` + dups.map((g, gi) => {
+    const keep = dupKeep[gi] ?? g.Keep;
+    return `<div class="card glass"><h4>${g.Identical ? t("File identici","Identical files") : t("Stesso QSO","Same QSO")}</h4><div class="dupcards">
+      ${g.Cards.map(c => `<div class="dc glass ${c.ID === keep ? "keep" : "trash"}" data-g="${gi}" data-id="${c.ID}">
+        <img loading="lazy" src="/api/image?id=${c.ID}">
+        <div style="font-weight:700;margin-top:4px">${c.ID === keep ? '<span class="ok">✔ ' + t("Tieni","Keep") + "</span>" : '<span style="color:#ef4444">🗑 ' + t("Cestino","Trash") + "</span>"}</div>
+        <div style="font-size:12px;word-break:break-all">${esc(c.Name)}</div><div class="hint">${c.Size}</div>
+        ${c.Call ? `<div class="mono" style="font-size:11px">${esc(c.Call)} ${esc(c.Band)} ${esc(c.Mode)}<br>${esc(c.When)}</div>` : ""}</div>`).join("")}
+    </div></div>`;
+  }).join("");
+  $("dupBody").querySelectorAll(".dc").forEach(c => c.onclick = () => { dupKeep[c.dataset.g] = +c.dataset.id; renderDups(); });
+}
+$("dTrash").onclick = async () => {
+  const n = dups.reduce((a, g) => a + g.Cards.length - 1, 0);
+  if (!await msg(t(`Spostare ${n} file nel Cestino? Potrai recuperarli dal Cestino di Windows.`, `Move ${n} files to the Recycle Bin? You can restore them from the Windows Recycle Bin.`), t("Sposta nel Cestino","Move to Recycle Bin"))) return;
+  await api("/api/dups/trash", {keep: dupKeep});
+  $("mDups").classList.remove("show"); refreshSoon();
+};
+$("dClose").onclick = () => $("mDups").classList.remove("show");
+
+// ---------- struttura ----------
+$("bTree").onclick = async () => {
+  const r = await api("/api/tree");
+  const pad = n => `padding-left:${n * 22}px`;
+  let h = `<div>📁 ${esc(r.root)}/</div>`;
+  const tops = Object.keys(r.tree || {}).sort();
+  if (!tops.length) h += `<p class="muted">${t("Nessuna QSL pronta","No QSLs ready")}</p>`;
+  for (const top of tops) {
+    h += `<div style="${pad(1)}">📁 ${esc(top)}/</div>`;
+    for (const cat of Object.keys(r.tree[top]).sort()) {
+      const lvl = cat ? 3 : 2;
+      if (cat) h += `<div style="${pad(2)}">📁 ${esc(cat)}/</div>`;
+      for (const f of r.tree[top][cat].sort((a, b) => a.name.localeCompare(b.name)))
+        h += `<div style="${pad(lvl)}">${f.name.endsWith(".pdf") ? "📄" : "🖼"} ${esc(f.name)} ${f.done ? '<span class="ok">✓</span>' : ""}</div>`;
+    }
+  }
+  $("treeBody").innerHTML = h;
+  $("mTree").classList.add("show");
+};
+$("tClose").onclick = () => $("mTree").classList.remove("show");
+$("tOpen").onclick = () => api("/api/open");
+
+poll();
+setInterval(poll, 900);
+</script>
+</body>
+</html>

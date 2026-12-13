@@ -49,6 +49,11 @@ does not ask for permission again after every rebuild.
 2. Enable the log sources you use (MacLoggerDX, QRZ, LoTW, eQSL, ADIF) and optionally select `cty.dat`.
 3. **Analyze all**, check the orange cards, then **Organize ready**.
 
+## Windows version
+The `windows/` folder contains the **Windows 10/11 x64** version (Go, single `QSLOrganizer.exe`, interface in a
+Microsoft Edge app window, OCR with the built-in `Windows.Media.Ocr`). Log sources: QRZ.com, LoTW, eQSL, ADIF.
+Build it from Mac/Linux with `windows/build_windows.sh` (Go 1.24+). The ready-to-run zip is attached to the GitHub release.
+
 Italian documentation: [README.it.md](README.it.md)
 
 ---
