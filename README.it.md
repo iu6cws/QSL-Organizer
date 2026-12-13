@@ -1,5 +1,8 @@
 # QSL Organizer
 
+▶️ **Video:** [QSL Organizer su YouTube](https://youtu.be/brOlCoAgEo8)
+
+
 **Organizza in automatico le QSL e i diplomi ricevuti** – per **macOS (Apple Silicon)** e **Windows 10/11**.
 
 L'app legge una cartella di QSL ricevute (JPG, PNG, HEIC, TIFF, GIF, WEBP, PDF – anche file salvati con estensione

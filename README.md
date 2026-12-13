@@ -1,5 +1,8 @@
 # QSL Organizer
 
+▶️ **Video:** [QSL Organizer on YouTube](https://youtu.be/brOlCoAgEo8)
+
+
 **Organize your received QSL cards and awards automatically** – for **macOS (Apple Silicon)** and **Windows 10/11**.
 
 QSL Organizer reads a folder of received QSLs (JPG, PNG, HEIC, TIFF, GIF, WEBP, PDF – even files saved with a wrong
