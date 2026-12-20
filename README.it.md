@@ -54,4 +54,4 @@ Nella cartella [`docs/demo-qsl`](docs/demo-qsl) ci sono cartoline demo con nomin
 per provare l'app.
 
 ---
-Licenza MIT · Made with AI Claude by IU6CWS
+Licenza PolyForm Noncommercial 1.0.0 – solo uso non commerciale, vedi [LICENSE](LICENSE) e [NOTICE.md](NOTICE.md) · Made with AI Claude by IU6CWS
