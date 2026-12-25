@@ -25,6 +25,8 @@ button{font:inherit}
 .b3d:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 55%,#000),0 2px 4px color-mix(in srgb,var(--c) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
 .b3d:disabled{filter:saturate(.2);opacity:.45;cursor:default;transform:none}
 .teal{--c:#14b8a6}.blue{--c:#3b82f6}.orange{--c:#f59e0b}.purple{--c:#a855f7}.green{--c:#22c55e}.gray{--c:#7b8294}.red{--c:#ef4444}
+.coffee{border:none;border-radius:20px;background:#FFDD00;color:#000;font-weight:700;font-size:12px;padding:8px 14px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.coffee:hover{background:#FFE94D}
 .small{padding:4px 10px;font-size:12px;border-radius:8px}
 /* --- barra --- */
 #bar{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;background:var(--glass);backdrop-filter:blur(18px);border-bottom:1.5px solid transparent;
@@ -116,6 +118,7 @@ details summary{cursor:pointer;font-size:13px}
   <div class="sp"></div>
   <div id="prog"><i></i></div>
   <button class="b3d green" id="bOrg">📥 <span id="orgLbl"></span></button>
+  <button class="coffee" id="bCoffee">☕ Buy me a Coffee</button>
   <button class="b3d gray" id="bSetup">⚙ Setup</button>
 </div>
 <div id="main">
@@ -164,10 +167,12 @@ const api = (p, body) => fetch(p, body === undefined ? {} : {method:"POST", head
 function i18n() {
   document.querySelectorAll("[data-t]").forEach(e => { const [a,b] = e.dataset.t.split("|"); e.textContent = t(a,b); });
   $("sClose").textContent = t("Chiudi","Close"); $("sSave").textContent = "✔ " + t("Salva e carica","Save and load");
+  $("bCoffee").title = t("Sostieni lo sviluppo con un caffè su Ko-fi","Support development with a coffee on Ko-fi");
   $("dClose").textContent = t("Chiudi","Close"); $("tOpen").textContent = t("Apri cartella","Open folder");
   document.documentElement.lang = S.english ? "en" : "it";
 }
 
+$("bCoffee").onclick = () => api("/api/kofi", {});
 let msgResolve = null;
 function msg(text, confirmLabel) {
   $("msgText").textContent = text;

@@ -55,6 +55,35 @@ extension Color {
     }
 }
 
+// MARK: - Buy me a Coffee
+
+/// Pagina Ko-fi di IU6CWS (offerta volontaria).
+let kofiURL = URL(string: "https://ko-fi.com/iu6cws")!
+
+/// Pillola gialla "Buy me a Coffee"; se lo spazio non basta resta solo la tazza.
+struct CoffeeButton: View {
+    @State private var hover = false
+
+    var body: some View {
+        Button { NSWorkspace.shared.open(kofiURL) } label: {
+            ViewThatFits(in: .horizontal) {
+                Text("☕ Buy me a Coffee").fixedSize()
+                Text("☕").fixedSize()
+            }
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(.black)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Color(red: 1, green: hover ? 0.91 : 0.87, blue: hover ? 0.3 : 0)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(L.t("Sostieni lo sviluppo con un caffè su Ko-fi", "Support development with a coffee on Ko-fi"))
+        .accessibilityLabel("Buy me a Coffee")
+    }
+}
+
 // MARK: - Sfondo sfumato
 
 struct AppBackground: View {

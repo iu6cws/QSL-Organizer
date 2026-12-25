@@ -38,6 +38,7 @@ QSL-Card/
 - **Awards / diplomas** detected automatically and saved in their own folder.
 - **Duplicates**: identical files or same QSO (same call, band and mode within 1 minute) → Trash, recoverable.
 - QSLs already present in the organized folder are removed automatically from the checked folder (optional).
+- **☕ Buy me a Coffee** button (Ko-fi) in the toolbar.
 - Copy or move, manual delete, automatic advance to the next card, organized cards highlighted, Italian / English.
 
 ---
@@ -48,7 +49,7 @@ QSL-Card/
 
 ![Duplicates on macOS](docs/screenshots/mac-duplicates.jpg)
 
-**Download:** get `QSLOrganizer-1.0.0-macOS-arm64.zip` from the [Releases](../../releases) page, unzip it and drag
+**Download:** get `QSLOrganizer-1.1.0-macOS-arm64.zip` from the [Releases](../../releases) page, unzip it and drag
 **QSL Organizer.app** to Applications. The app is not notarized: on first launch open
 *System Settings → Privacy & Security → Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/QSL Organizer.app"`).
 
@@ -78,7 +79,7 @@ QRZ.com Logbook (API key), LoTW, eQSL, ADIF file.
 
 **Requirements:** Windows 10 or 11 (x64) with Microsoft Edge. Nothing else to install: OCR uses the text recognition built into Windows.
 
-**Download:** get `QSLOrganizer-1.0.0-Windows-x64.zip` from the [Releases](../../releases) page, unzip it and run
+**Download:** get `QSLOrganizer-1.1.0-Windows-x64.zip` from the [Releases](../../releases) page, unzip it and run
 `QSLOrganizer.exe` (unsigned program: SmartScreen → *More info* → *Run anyway*).
 
 **Build from source** (on Mac, Linux or Windows with Go 1.24+):

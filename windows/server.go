@@ -303,6 +303,12 @@ func (m *Model) routes() *http.ServeMux {
 		jsonOut(w, map[string]string{"path": p})
 	})
 
+	// Pagina "Buy me a Coffee" di IU6CWS (offerta volontaria)
+	mux.HandleFunc("/api/kofi", func(w http.ResponseWriter, r *http.Request) {
+		openURL("https://ko-fi.com/iu6cws")
+		jsonOut(w, true)
+	})
+
 	mux.HandleFunc("/api/open", func(w http.ResponseWriter, r *http.Request) {
 		m.mu.Lock()
 		target := m.S.DestFolder

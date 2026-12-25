@@ -37,6 +37,11 @@ func openWindow(url string) {
 	_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
 }
 
+// openURL apre un indirizzo nel browser predefinito
+func openURL(url string) {
+	_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+}
+
 func openPath(p string) {
 	if p == "" {
 		return

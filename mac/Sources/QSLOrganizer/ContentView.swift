@@ -92,6 +92,7 @@ struct ContentView: View {
             }
             .buttonStyle(ColorButtonStyle(color: .green))
             .disabled(model.readyCount == 0 || model.busy)
+            CoffeeButton()
             Button { showSetup = true } label: { Label("Setup", systemImage: "gearshape.fill") }
                 .buttonStyle(ColorButtonStyle(color: .gray))
         }

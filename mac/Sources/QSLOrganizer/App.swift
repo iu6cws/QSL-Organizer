@@ -20,6 +20,11 @@ struct QSLOrganizerApp: App {
                 .environmentObject(model)
                 .frame(minWidth: 1050, minHeight: 660)
         }
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("☕ Buy me a Coffee…") { NSWorkspace.shared.open(kofiURL) }
+            }
+        }
         Settings {
             SetupView(isSheet: false)
                 .environmentObject(model)

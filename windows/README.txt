@@ -1,4 +1,4 @@
-QSL Organizer 1.0.0 - Windows x64
+QSL Organizer 1.1.0 - Windows x64
 Made with AI Claude by IU6CWS
 ================================================
 

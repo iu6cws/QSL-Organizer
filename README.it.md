@@ -28,7 +28,7 @@ sbagliata come `.php`), le riconosce con l'OCR, le confronta con il **log** e le
 ## 🍎 macOS
 ![QSL Organizer per macOS](docs/screenshots/mac-main.jpg)
 
-Scarica `QSLOrganizer-1.0.0-macOS-arm64.zip` dalla pagina [Releases](../../releases), estrai e trascina
+Scarica `QSLOrganizer-1.1.0-macOS-arm64.zip` dalla pagina [Releases](../../releases), estrai e trascina
 **QSL Organizer.app** in Applicazioni. L'app non è notarizzata: al primo avvio apri
 *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*.
 
@@ -41,7 +41,7 @@ cd mac
 ## 🪟 Windows
 ![QSL Organizer per Windows](docs/screenshots/windows-main.jpg)
 
-Scarica `QSLOrganizer-1.0.0-Windows-x64.zip` dalla pagina [Releases](../../releases), estrai e avvia `QSLOrganizer.exe`
+Scarica `QSLOrganizer-1.1.0-Windows-x64.zip` dalla pagina [Releases](../../releases), estrai e avvia `QSLOrganizer.exe`
 (programma non firmato: SmartScreen → *Ulteriori informazioni* → *Esegui comunque*). Non serve installare niente.
 Per compilarlo: `cd windows && ./build_windows.sh` (Go 1.24+).
 
